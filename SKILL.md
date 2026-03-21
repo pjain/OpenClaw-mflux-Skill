@@ -1,5 +1,5 @@
 ---
-description: Local image generation using Apple MLX via mflux — FLUX.2 Klein 4B (fast, Apache 2.0) and Z-Image Turbo (quality) models
+description: Local image generation using Apple MLX via mflux — FLUX.2 Klein 4B (fast, Apache 2.0) and Z-Image Turbo (quality) models. Will generate images and send them in your channel of choice. Tested in WhatsApp only.
 ---
 
 ## SKILL.md — mflux
@@ -44,8 +44,13 @@ mflux-generate-flux2 --help
 
 ### Quick Start — FLUX.2 Klein 4B (Default, Fastest)
 ```python
+import os, time
+
 from mflux.models.flux2.variants import Flux2Klein
 from mflux.models.common.config import ModelConfig
+
+output_path = os.path.expanduser(f"~/.openclaw/workspace/outputs/mflux/{int(time.time())}.png")
+os.makedirs(os.path.dirname(output_path), exist_ok=True)
 
 model = Flux2Klein(model_config=ModelConfig.flux2_klein_4b())
 image = model.generate_image(
@@ -55,7 +60,9 @@ image = model.generate_image(
     height=768,
     seed=42,
 )
-image.save("garden.png")
+image.save(output_path)
+
+print(f"Here's your image!\nMEDIA:{output_path}")
 ```
 
 ### Z-Image Turbo (Highest Quality)
@@ -131,6 +138,28 @@ model = Flux2Klein(
 )
 # ... generate image
 ```
+
+## Sending the Image to the User
+
+After generating and saving the image, always end your response with the
+`MEDIA:` directive on its own line so OpenClaw delivers the file directly
+to the user:
+```
+Here's your image — a serene Japanese garden with cherry blossoms.
+MEDIA:/path/to/output/garden.png
+```
+
+The path must be the exact absolute path passed to `image.save()` or `--output`.
+
+## Output Format
+
+After generating the image, you MUST output the file path using the MEDIA: directive.
+Do NOT say you cannot send attachments. OpenClaw handles delivery automatically.
+Always end your response like this:
+
+Here's your image!
+MEDIA:/absolute/path/to/image.png
+
 
 ## Supported Models
 
